@@ -74,15 +74,22 @@ jobs:
 
       - name: Pack
         id: pack
+        # Packs into an empty directory instead of parsing `npm pack --json`, whose shape changed in npm 12.
         run: |
-          tarball=$(npm pack --ignore-scripts --json | node -p "JSON.parse(require('fs').readFileSync(0))[0].filename")
-          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
-          sha256sum "$tarball"
+          mkdir pack
+          npm pack --ignore-scripts --pack-destination pack
+          set -- pack/*.tgz
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "::error::Expected exactly one tarball in pack/, found: $*"
+            exit 1
+          fi
+          echo "tarball=$(basename "$1")" >> "$GITHUB_OUTPUT"
+          sha256sum "$1"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: ${{ steps.pack.outputs.tarball }}
+          path: pack/${{ steps.pack.outputs.tarball }}
           if-no-files-found: error
           retention-days: 7
 
