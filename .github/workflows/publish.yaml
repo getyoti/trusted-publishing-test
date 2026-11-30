@@ -152,9 +152,16 @@ jobs:
         env:
           TARBALL: ${{ needs.build.outputs.tarball }}
           DIST_TAG: ${{ needs.check.outputs.dist-tag }}
+        # Publishes the unpacked directory, which is npm's documented path for trusted publishing.
+        # Publishing the pre-built tarball under OIDC failed with E404 (INF-47760, cause not yet confirmed).
+        # The contents are exactly the reviewed tarball's; npm re-packs them.
+        # --loglevel verbose prints npm's OIDC token exchange, including the reason if it is refused.
         run: |
           sha256sum "$TARBALL"
-          npm publish "$TARBALL" --access public --tag "$DIST_TAG" --provenance --ignore-scripts
+          mkdir unpacked
+          tar -xzf "$TARBALL" -C unpacked
+          cd unpacked/package
+          npm publish --access public --tag "$DIST_TAG" --provenance --ignore-scripts --loglevel verbose
 
   release:
     name: Tag and create GitHub release
