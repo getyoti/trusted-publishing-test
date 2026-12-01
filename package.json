@@ -1,6 +1,6 @@
 {
   "name": "@getyoti/trusted-publishing-test",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Throwaway package used to validate npm trusted publishing at Yoti (INF-47760). Do not use.",
   "license": "MIT",
   "main": "index.js",
